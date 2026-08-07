@@ -12,4 +12,4 @@ mvn test
 ```
 
 Tests automatically run against branches and pull requests
-via TravisCI, so you can also depend on that.
+via GitHub Actions, so you can also depend on that.

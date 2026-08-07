@@ -1,0 +1,70 @@
+You are working in the `uber-apk-signer` repository (a Java/Maven CLI tool that wraps
+Google's apksigner/zipalign to sign, zipalign and verify Android APKs). It was recently
+partially modernized by hand — some dependency versions and the CI workflow were bumped,
+and the vendored Android build-tools version was retargeted from 33.0.2 to 36.0.0 — but
+the actual new build-tools binaries were never fetched (no network access at the time),
+and the project has not been compiled or tested since. Do a full, verified modernization
+pass. Work incrementally, compiling/testing after each step, and commit in logical chunks.
+
+## 1. Get the project building again
+- `src/main/resources/lib/` currently has no `apksigner_36_0_0.jar` — it's a required
+  `system`-scoped Maven dependency and the build will fail without it.
+- Run `./scripts/update-buildtools.sh 36.0.0` (check it still works against
+  dl.google.com; Google has changed this endpoint before — fall back to `sdkmanager
+  "build-tools;36.0.0"` on each OS + manual copy if the script's direct-download URLs
+  are dead) to populate the apksigner jar and win/linux/mac zipalign binaries.
+- Confirm `pom.xml`'s `buildtools.version`/`buildtools.version.dotted` properties and
+  `ZipAlignExecutor.BUILT_IN_VERSION` all agree, then `./mvnw clean verify` and fix
+  whatever breaks. Check first whether build-tools 37.0.0 is now stable/preferred over
+  36.0.0 and use whichever is current.
+
+## 2. Dependency audit
+Re-check every dependency and plugin version against what's actually latest right now
+(don't trust versions already in the pom — verify): commons-cli, at.favre.lib:bytes,
+at.favre.lib:common-parent (the parent POM — check what version's currently pinned and
+whether newer exists), org.apache.ant, maven-shade-plugin, maven-surefire-plugin,
+addjars-maven-plugin (check if it's still maintained or if there's a modern replacement
+for vendoring a system-scoped jar), checksum-maven-plugin, maven-jarsigner-plugin.
+Flag anything abandoned/unmaintained and propose an alternative if a good one exists.
+
+## 3. JUnit 4 → JUnit 5 migration
+Tests currently use JUnit 4 (`junit:junit`, no explicit version, inherited from the
+parent POM). Migrate the test suite to JUnit 5 (Jupiter): update assertions/annotations,
+`@Test`/`@Before`/`@After` → Jupiter equivalents, parameterized tests where useful, and
+update `maven-surefire-plugin` config accordingly. Keep test coverage equivalent —
+don't drop test cases in the process.
+
+## 4. Java baseline
+The README currently claims JDK 8 support and nothing in the pom overrides the compiler
+source/target away from whatever `common-parent` defaults to. Decide and implement a
+sensible modern baseline (e.g. Java 17 or 21 LTS) given this is a CLI tool people run
+standalone — weigh dropping JDK 8 support against how many users might still need it,
+document the decision in the README and CHANGELOG, and update
+`maven.compiler.release`/CI accordingly.
+
+## 5. Code-level modernization
+Once the Java baseline is settled, do a pass over `src/main/java` for era-appropriate
+cleanup: replace old-style code with modern equivalents where it clearly improves
+readability (var for obvious local types, enhanced switch, text blocks for multi-line
+strings, `List.of`/`Map.of` for constants, etc.) — but don't rewrite working logic just
+for style points, and don't touch the APK-signing/verification logic itself without
+strong justification, since correctness there is security-sensitive.
+
+## 6. CI/release pipeline
+- Verify the GitHub Actions versions (`actions/checkout`, `actions/cache`,
+  `actions/setup-java`) and CI JDK version are actually current, not just newer than
+  before.
+- Check `xresloader/upload-to-github-release@v1` for a newer major version.
+- Confirm SonarCloud integration still works with whatever Java/plugin versions land
+  here.
+
+## 7. Verify end-to-end
+After all changes: build the shaded jar, and actually run it against a couple of real
+test APKs (there should be sample APKs under `src/test/resources` or similar) — sign,
+zipalign, and verify — on at least Linux. Confirm v1/v2/v3/v3.1/v4 signature scheme
+output still matches what `apksigner verify` (a real, separately-installed copy) reports
+for the same APK, since this tool's whole job is producing output compatible with
+Google's own tooling.
+
+Update README.md and CHANGELOG to reflect the final state accurately. Open a PR (or
+list of commits) I can review rather than pushing straight to main.

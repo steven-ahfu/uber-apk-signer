@@ -1,16 +1,30 @@
 # Releases
 
-## v1.2.2
+## v1.4.0
 
-* move to github actions & sonarqube
-* update some dependencies
-* fix flaky tests
+* update internal apksigner implementation & zipalign binaries to Android SDK build-tools 36.0.0 (API 36 / Android 16)
+* upgrade Java target baseline to Java 17 LTS (`<maven.compiler.release>17</maven.compiler.release>`)
+* complete migration from JUnit 4 to JUnit 5 (Jupiter 5.11.4)
+* replace system-scoped `apksigner` dependency with `addjars-maven-plugin` vendored dependency
+* bump dependencies (`commons-cli` to 1.11.0, `bytes` to 1.6.1, `jacoco-maven-plugin` to 0.8.15)
+* bump maven-shade-plugin to 3.6.2 and configure signature file stripping
+* parametrize the vendored build-tools version (`pom.xml` `buildtools.version` property + `ZipAlignExecutor.BUILT_IN_VERSION`)
+* add `scripts/update-buildtools.sh` with candidate URL fallback resolution to fetch & vendor future build-tools releases
+* bump GitHub Actions (`actions/checkout@v4`, `actions/cache@v4`, `actions/setup-java@v4`, `xresloader/upload-to-github-release@v2`)
+* remove SonarQube / SonarCloud integration, badges, and workflow steps
+* rename project from `uber-apk-signer` to `moesigner`
 
 ## v1.3.0
 
 * update internal apksigner implementation to 33.0.2 and zipalign binaries
 * improve support for v3.1 and v4 signature schema
 
+
+## v1.2.2
+
+* move to github actions & sonarqube
+* update some dependencies
+* fix flaky tests
 
 ## v1.2.1
 

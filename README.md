@@ -1,14 +1,12 @@
-# Uber Apk Signer
+# Moesigner
 A tool that helps to sign, [zip aligning](https://developer.android.com/studio/command-line/zipalign.html) and verifying
 multiple Android application packages (APKs) with either debug or provided release certificates (or multiple). It
 supports [v1, v2](https://developer.android.com/about/versions/nougat/android-7.0.html#apk_signature_v2), [v3 Android signing scheme](https://source.android.com/security/apksigning/v3)
 and  [v4 Android signing scheme](https://source.android.com/security/apksigning/v4). Easy and convenient debug signing
 with embedded debug keystore. Automatically verifies signature and zipalign after every signing.
 
-[![GitHub release](https://img.shields.io/github/release/patrickfav/uber-apk-signer.svg)](https://github.com/patrickfav/uber-apk-signer/releases/latest)
-[![Github Actions](https://github.com/patrickfav/uber-apk-signer/actions/workflows/build_deploy.yml/badge.svg)](https://github.com/patrickfav/uber-apk-signer/actions)
-[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=patrickfav_uber-apk-signer&metric=coverage)](https://sonarcloud.io/summary/new_code?id=patrickfav_uber-apk-signer)
-[![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=patrickfav_uber-apk-signer&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=patrickfav_uber-apk-signer)
+[![GitHub release](https://img.shields.io/github/release/Burhanverse/moesigner.svg)](https://github.com/Burhanverse/moesigner/releases/latest)
+[![Github Actions](https://github.com/Burhanverse/moesigner/actions/workflows/build_deploy.yml/badge.svg)](https://github.com/Burhanverse/moesigner/actions)
 
 Main features:
 
@@ -21,18 +19,32 @@ Main features:
 
 Basic usage:
 
-    java -jar uber-apk-signer.jar --apks /path/to/apks
+    java -jar moesigner.jar --apks /path/to/apks
 
-This should run on any Windows, Mac or Linux machine where JDK8 is installed. 
+This should run on any Windows, Mac or Linux machine where JDK 17+ is installed. 
 
 ### Requirements
 
-* JDK 8
+* JDK 17+
 * Currently on Linux 32bit: zipalign must be set in `PATH`
 
 ## Download
 
-[Grab jar from the latest Release](https://github.com/patrickfav/uber-apk-signer/releases/latest)
+[Grab jar from the latest Release](https://github.com/Burhanverse/moesigner/releases/latest)
+
+## Updating the vendored build-tools
+
+This tool bundles its own copy of Google's `apksigner`/`zipalign` (from the Android SDK
+build-tools) so users don't need the full SDK installed. The version is centralized in:
+
+* `pom.xml` - `buildtools.version` / `buildtools.version.dotted` properties
+* `ZipAlignExecutor.java` - `BUILT_IN_VERSION` constant (must match the pom property)
+
+To bump to a newer build-tools release, run (on a machine with internet access):
+
+    ./scripts/update-buildtools.sh 36.0.0
+
+then update the two version references above to match, and rebuild.
 
 ## Demo
 
@@ -94,35 +106,35 @@ This should run on any Windows, Mac or Linux machine where JDK8 is installed.
 
 Provide your own out directory for signed apks
 
-    java -jar uber-apk-signer.jar -a /path/to/apks --out /path/to/apks/out
+    java -jar moesigner.jar -a /path/to/apks --out /path/to/apks/out
 
 Only verify the signed apks
 
-    java -jar uber-apk-signer.jar -a /path/to/apks --onlyVerify
+    java -jar moesigner.jar -a /path/to/apks --onlyVerify
 
 Sign with your own release keystore
 
-    java -jar uber-apk-signer.jar -a /path/to/apks --ks /path/release.jks --ksAlias my_alias
+    java -jar moesigner.jar -a /path/to/apks --ks /path/release.jks --ksAlias my_alias
 
 Provide your own zipalign executable
 
-    java -jar uber-apk-signer.jar -a /path/to/apks --zipAlignPath /sdk/build-tools/24.0.3/zipalign
+    java -jar moesigner.jar -a /path/to/apks --zipAlignPath /sdk/build-tools/24.0.3/zipalign
 
 Provide your own location of your debug keystore
 
-    java -jar uber-apk-signer.jar -a /path/to/apks --ksDebug /path/debug.jks
+    java -jar moesigner.jar -a /path/to/apks --ksDebug /path/debug.jks
 
 Sign with your multiple release keystores (see below on how to create a lineage file)
 
-    java -jar uber-apk-signer.jar -a /path/to/apks --lineage /path/sig.lineage --ks 1=/path/release.jks 2=/path/release2.jks --ksAlias 1=my_alias1 2=my_alias2
+    java -jar moesigner.jar -a /path/to/apks --lineage /path/sig.lineage --ks 1=/path/release.jks 2=/path/release2.jks --ksAlias 1=my_alias1 2=my_alias2
 
 Use multiple locations or files (will ignore duplicate files)
 
-    java -jar uber-apk-signer.jar -a /path/to/apks /path2 /path3/select1.apk /path3/select2.apk
+    java -jar moesigner.jar -a /path/to/apks /path2 /path3/select1.apk /path3/select2.apk
 
 Provide your sha256 hash to check against the signature:
 
-    java -jar uber-apk-signer.jar -a /path/to/apks --onlyVerify --verifySha256 ab318df27
+    java -jar moesigner.jar -a /path/to/apks --onlyVerify --verifySha256 ab318df27
 
 
 ### Process Return Value
@@ -162,39 +174,28 @@ This tool does not directly support the creation of lineage files as it is consi
         --old-signer --ks debug1.keystore --ks-key-alias androiddebugkey \
         --new-signer --ks debug2.keystore --ks-key-alias androiddebugkey
 
-    java -jar uber-apk-signer.jar -a /path/to/apks --lineage sig.lineage (...)
+    java -jar moesigner.jar -a /path/to/apks --lineage sig.lineage (...)
 
 ## Signed Release Jar
 
-The provided JARs in the GitHub release page are signed with my private key:
-
-    CN=Patrick Favre-Bulle, OU=Private, O=PF Github Open Source, L=Vienna, ST=Vienna, C=AT
-    Validity: Thu Sep 07 16:40:57 SGT 2017 to: Fri Feb 10 16:40:57 SGT 2034
-    SHA1: 06:DE:F2:C5:F7:BC:0C:11:ED:35:E2:0F:B1:9F:78:99:0F:BE:43:C4
-    SHA256: 2B:65:33:B0:1C:0D:2A:69:4E:2D:53:8F:29:D5:6C:D6:87:AF:06:42:1F:1A:EE:B3:3C:E0:6D:0B:65:A1:AA:88
-
-Use the jarsigner tool (found in your `$JAVA_HOME/bin` folder) folder to verify.
-
-### Build with Maven
+## Build with Maven
 
 Use the Maven wrapper to create a jar including all dependencies
 
-    ./mvnw clean install
+    ./mvnw clean package
 
 ### Checkstyle Config File
 
-This project uses my [`common-parent`](https://github.com/patrickfav/mvn-common-parent) which centralized a lot of
-the plugin versions as well as providing the checkstyle config rules. Specifically they are maintained in [`checkstyle-config`](https://github.com/patrickfav/checkstyle-config). Locally the files will be copied after you `mvnw install` into your `target` folder and is called
-`target/checkstyle-checker.xml`. So if you use a plugin for your IDE, use this file as your local configuration.
+This project enforces code formatting rules via `maven-checkstyle-plugin`. Locally the configuration is generated after running `./mvnw install` or `./mvnw verify` in `target/checkstyle-checker.xml`.
 
 ## Tech-Stack
 
-* Java 8
+* Java 17 LTS
 * Maven
 
 # License
 
-Copyright 2016 Patrick Favre-Bulle
+Copyright 2026 Moesigner Contributors
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
