@@ -183,18 +183,18 @@
     </dependencies>
 
     <scm>
-        <connection>scm:git:https://github.com/Burhanverse/moesigner.git</connection>
-        <developerConnection>scm:git:https://github.com/Burhanverse/moesigner.git</developerConnection>
-        <url>https://github.com/Burhanverse/moesigner</url>
+        <connection>scm:git:https://github.com/burhancodes/moesigner.git</connection>
+        <developerConnection>scm:git:https://github.com/burhancodes/moesigner.git</developerConnection>
+        <url>https://github.com/burhancodes/moesigner</url>
     </scm>
 
     <issueManagement>
         <system>Github</system>
-        <url>https://github.com/Burhanverse/moesigner/issues</url>
+        <url>https://github.com/burhancodes/moesigner/issues</url>
     </issueManagement>
 
     <ciManagement>
         <system>Github Actions</system>
-        <url>https://github.com/Burhanverse/moesigner/actions</url>
+        <url>https://github.com/burhancodes/moesigner/actions</url>
     </ciManagement>
 </project>

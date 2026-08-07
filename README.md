@@ -5,8 +5,8 @@ supports [v1, v2](https://developer.android.com/about/versions/nougat/android-7.
 and  [v4 Android signing scheme](https://source.android.com/security/apksigning/v4). Easy and convenient debug signing
 with embedded debug keystore. Automatically verifies signature and zipalign after every signing.
 
-[![GitHub release](https://img.shields.io/github/release/Burhanverse/moesigner.svg)](https://github.com/Burhanverse/moesigner/releases/latest)
-[![Github Actions](https://github.com/Burhanverse/moesigner/actions/workflows/build_deploy.yml/badge.svg)](https://github.com/Burhanverse/moesigner/actions)
+[![GitHub release](https://img.shields.io/github/release/burhancodes/moesigner.svg)](https://github.com/burhancodes/moesigner/releases/latest)
+[![Github Actions](https://github.com/burhancodes/moesigner/actions/workflows/build_deploy.yml/badge.svg)](https://github.com/burhancodes/moesigner/actions)
 
 Main features:
 
@@ -30,7 +30,7 @@ This should run on any Windows, Mac or Linux machine where JDK 17+ is installed.
 
 ## Download
 
-[Grab jar from the latest Release](https://github.com/Burhanverse/moesigner/releases/latest)
+[Grab jar from the latest Release](https://github.com/burhancodes/moesigner/releases/latest)
 
 ## Updating the vendored build-tools
 
