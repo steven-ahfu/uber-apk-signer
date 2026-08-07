@@ -10,7 +10,7 @@
 * bump maven-shade-plugin to 3.6.2 and configure signature file stripping
 * parametrize the vendored build-tools version (`pom.xml` `buildtools.version` property + `ZipAlignExecutor.BUILT_IN_VERSION`)
 * add `scripts/update-buildtools.sh` with candidate URL fallback resolution to fetch & vendor future build-tools releases
-* bump GitHub Actions (`actions/checkout@v4`, `actions/cache@v4`, `actions/setup-java@v4`, `xresloader/upload-to-github-release@v2`)
+* bump GitHub Actions (`actions/checkout@v5`, `actions/setup-java@v5`, `softprops/action-gh-release@v2`)
 * remove SonarQube / SonarCloud integration, badges, and workflow steps
 * rename project from `uber-apk-signer` to `moesigner`
 
