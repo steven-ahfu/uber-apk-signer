@@ -1,6 +1,7 @@
 name: Build and Deploy with Maven
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     tags: ['v*']
