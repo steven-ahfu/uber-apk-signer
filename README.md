@@ -180,6 +180,10 @@ This tool does not directly support the creation of lineage files as it is consi
 
 Download the versioned JAR and its SHA-256 checksum from the same GitHub release. Use `jarsigner -verify uber-apk-signer-1.5.0.jar` to check the JAR signature.
 
+Run `keytool -printcert -jarfile uber-apk-signer-1.5.0.jar` and check that the signer's SHA-256 certificate fingerprint matches the value below.
+
+    89:C7:BF:22:CD:52:08:A5:5A:CD:A3:81:F2:61:BD:47:E9:4E:45:F1:11:F3:D9:C9:C8:37:C1:62:61:B7:AB:C3
+
 ## Build with Maven
 
 Use the Maven wrapper to create a jar including all dependencies
