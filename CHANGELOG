@@ -1,5 +1,12 @@
 # Releases
 
+## v1.5.0
+
+* restore the Uber APK Signer JAR name, Maven coordinates and Java package
+* align and verify uncompressed native libraries on 16 KB page boundaries
+* update Android SDK build-tools to 37.0.0 and keep existing tools when an update fails
+* update Maven dependencies and restore Checkstyle, coverage and cross-platform release checks
+
 ## v1.4.0
 
 * update internal apksigner implementation & zipalign binaries to Android SDK build-tools 36.0.0 (API 36 / Android 16)
@@ -12,7 +19,7 @@
 * add `scripts/update-buildtools.sh` with candidate URL fallback resolution to fetch & vendor future build-tools releases
 * bump GitHub Actions (`actions/checkout@v5`, `actions/setup-java@v5`, `softprops/action-gh-release@v2`)
 * remove SonarQube / SonarCloud integration, badges, and workflow steps
-* rename project from `uber-apk-signer` to `moesigner`
+* change the project name and Java package in this release
 
 ## v1.3.0
 

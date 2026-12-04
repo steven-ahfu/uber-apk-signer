@@ -1,12 +1,12 @@
-# Moesigner
+# Uber APK Signer
 A tool that helps to sign, [zip aligning](https://developer.android.com/studio/command-line/zipalign.html) and verifying
 multiple Android application packages (APKs) with either debug or provided release certificates (or multiple). It
 supports [v1, v2](https://developer.android.com/about/versions/nougat/android-7.0.html#apk_signature_v2), [v3 Android signing scheme](https://source.android.com/security/apksigning/v3)
 and  [v4 Android signing scheme](https://source.android.com/security/apksigning/v4). Easy and convenient debug signing
 with embedded debug keystore. Automatically verifies signature and zipalign after every signing.
 
-[![GitHub release](https://img.shields.io/github/release/burhancodes/moesigner.svg)](https://github.com/burhancodes/moesigner/releases/latest)
-[![Github Actions](https://github.com/burhancodes/moesigner/actions/workflows/build_deploy.yml/badge.svg)](https://github.com/burhancodes/moesigner/actions)
+[![GitHub release](https://img.shields.io/github/release/steven-ahfu/uber-apk-signer.svg)](https://github.com/steven-ahfu/uber-apk-signer/releases/latest)
+[![Github Actions](https://github.com/steven-ahfu/uber-apk-signer/actions/workflows/build_deploy.yml/badge.svg)](https://github.com/steven-ahfu/uber-apk-signer/actions)
 
 Main features:
 
@@ -19,7 +19,7 @@ Main features:
 
 Basic usage:
 
-    java -jar moesigner.jar --apks /path/to/apks
+    java -jar uber-apk-signer-1.5.0.jar --apks /path/to/apks
 
 This should run on any Windows, Mac or Linux machine where JDK 17+ is installed. 
 
@@ -30,7 +30,7 @@ This should run on any Windows, Mac or Linux machine where JDK 17+ is installed.
 
 ## Download
 
-[Grab jar from the latest Release](https://github.com/burhancodes/moesigner/releases/latest)
+[Grab jar from the latest Release](https://github.com/steven-ahfu/uber-apk-signer/releases/latest)
 
 ## Updating the vendored build-tools
 
@@ -42,7 +42,7 @@ build-tools) so users don't need the full SDK installed. The version is centrali
 
 To bump to a newer build-tools release, run (on a machine with internet access):
 
-    ./scripts/update-buildtools.sh 36.0.0
+    ./scripts/update-buildtools.sh 37.0.0
 
 then update the two version references above to match, and rebuild.
 
@@ -106,35 +106,35 @@ then update the two version references above to match, and rebuild.
 
 Provide your own out directory for signed apks
 
-    java -jar moesigner.jar -a /path/to/apks --out /path/to/apks/out
+    java -jar uber-apk-signer-1.5.0.jar -a /path/to/apks --out /path/to/apks/out
 
 Only verify the signed apks
 
-    java -jar moesigner.jar -a /path/to/apks --onlyVerify
+    java -jar uber-apk-signer-1.5.0.jar -a /path/to/apks --onlyVerify
 
 Sign with your own release keystore
 
-    java -jar moesigner.jar -a /path/to/apks --ks /path/release.jks --ksAlias my_alias
+    java -jar uber-apk-signer-1.5.0.jar -a /path/to/apks --ks /path/release.jks --ksAlias my_alias
 
 Provide your own zipalign executable
 
-    java -jar moesigner.jar -a /path/to/apks --zipAlignPath /sdk/build-tools/24.0.3/zipalign
+    java -jar uber-apk-signer-1.5.0.jar -a /path/to/apks --zipAlignPath /sdk/build-tools/37.0.0/zipalign
 
 Provide your own location of your debug keystore
 
-    java -jar moesigner.jar -a /path/to/apks --ksDebug /path/debug.jks
+    java -jar uber-apk-signer-1.5.0.jar -a /path/to/apks --ksDebug /path/debug.jks
 
 Sign with your multiple release keystores (see below on how to create a lineage file)
 
-    java -jar moesigner.jar -a /path/to/apks --lineage /path/sig.lineage --ks 1=/path/release.jks 2=/path/release2.jks --ksAlias 1=my_alias1 2=my_alias2
+    java -jar uber-apk-signer-1.5.0.jar -a /path/to/apks --lineage /path/sig.lineage --ks 1=/path/release.jks 2=/path/release2.jks --ksAlias 1=my_alias1 2=my_alias2
 
 Use multiple locations or files (will ignore duplicate files)
 
-    java -jar moesigner.jar -a /path/to/apks /path2 /path3/select1.apk /path3/select2.apk
+    java -jar uber-apk-signer-1.5.0.jar -a /path/to/apks /path2 /path3/select1.apk /path3/select2.apk
 
 Provide your sha256 hash to check against the signature:
 
-    java -jar moesigner.jar -a /path/to/apks --onlyVerify --verifySha256 ab318df27
+    java -jar uber-apk-signer-1.5.0.jar -a /path/to/apks --onlyVerify --verifySha256 ab318df27
 
 
 ### Process Return Value
@@ -156,7 +156,7 @@ A log message will indicate which one was chosen.
 
 [`Zipalign`](https://developer.android.com/studio/command-line/zipalign.html) is a tool developed by Google to optimize zips (apks). It is needed if you want to upload it to the Playstore otherwise it is optional. By default, this tool will try to zipalign the apk, therefore it will need the location of the executable. If the path isn't passed in the command line interface, the tool checks if it is in `PATH` environment variable, otherwise it will try to use an embedded version of zipalign. 
 
-If `--skipZipAlign` is passed no executable is needed.
+Signing and verification use `zipalign -P 16` for uncompressed native libraries and 4-byte alignment for other uncompressed entries. A custom or PATH-installed zipalign must support `-P 16`. If `--skipZipAlign` is passed no executable is needed.
 
 ### v1, v2 and v3 Signing Scheme
 
@@ -174,19 +174,21 @@ This tool does not directly support the creation of lineage files as it is consi
         --old-signer --ks debug1.keystore --ks-key-alias androiddebugkey \
         --new-signer --ks debug2.keystore --ks-key-alias androiddebugkey
 
-    java -jar moesigner.jar -a /path/to/apks --lineage sig.lineage (...)
+    java -jar uber-apk-signer-1.5.0.jar -a /path/to/apks --lineage sig.lineage (...)
 
 ## Signed Release Jar
+
+Download the versioned JAR and its SHA-256 checksum from the same GitHub release. Use `jarsigner -verify uber-apk-signer-1.5.0.jar` to check the JAR signature.
 
 ## Build with Maven
 
 Use the Maven wrapper to create a jar including all dependencies
 
-    ./mvnw clean package
+    ./mvnw clean verify -DcommonConfig.jarSign.skip=true
 
-### Checkstyle Config File
+### Quality and coverage checks
 
-This project enforces code formatting rules via `maven-checkstyle-plugin`. Locally the configuration is generated after running `./mvnw install` or `./mvnw verify` in `target/checkstyle-checker.xml`.
+Maven verify runs Checkstyle and enforces at least 75% line coverage for the signer. The coverage report is available at `target/site/jacoco/index.html`.
 
 ## Tech-Stack
 
@@ -195,7 +197,7 @@ This project enforces code formatting rules via `maven-checkstyle-plugin`. Local
 
 # License
 
-Copyright 2026 Moesigner Contributors
+Copyright 2026 Uber APK Signer Contributors
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
